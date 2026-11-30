@@ -19,7 +19,7 @@ export const setForbiddenHandler = (fn) => (onForbidden = fn);
 
 export const apiClient = axios.create({
     baseURL: API_URL,
-    timeout: 60000, 
+    timeout: 60000,
     headers: { "Content-Type": "application/json" },
 });
 
@@ -31,7 +31,8 @@ apiClient.interceptors.request.use(async (config) => {
     return config;
 });
 
-const SESSION_CODES = ["TOKEN_MISSING", "TOKEN_INVALID", "TOKEN_EXPIRED", "USER_INACTIVE"];
+const isAuthRequest = (url = "") =>
+    url.includes("/api/auth/login") || url.includes("/api/auth/register");
 
 apiClient.interceptors.response.use(
     (res) => res.data,
@@ -48,7 +49,7 @@ apiClient.interceptors.response.use(
         err.errors = data?.errors;
 
         // 401 de sesión: limpiar token y volver a Login
-        if (status === 401 && SESSION_CODES.includes(data?.code)) {
+        if (status === 401 && !isAuthRequest(error.config?.url)) {
             await tokenStorage.clear();
             if (onUnauthorized) onUnauthorized();
         }
