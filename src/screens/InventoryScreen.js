@@ -19,6 +19,7 @@ export default function InventoryScreen({ navigation }) {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
+    const [searchFocused, setSearchFocused] = useState(false);
 
     const requestId = useRef(0); // evita que una respuesta vieja pise a una más reciente
 
@@ -72,6 +73,8 @@ export default function InventoryScreen({ navigation }) {
         setSearch("");
     };
     const handleRequest = (item) => navigation.navigate("LoanRequest", { item });
+    const handleSearchFocus = () => setSearchFocused(true);
+    const handleSearchBlur = () => setSearchFocused(false);
 
     const visibleItems = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -85,14 +88,16 @@ export default function InventoryScreen({ navigation }) {
             <Text style={styles.title}>Inventario de Material Deportivo</Text>
             <Text style={styles.subtitle}>Consulta el equipo disponible y solicita tu vale de préstamo.</Text>
 
-            <View style={styles.searchBox}>
+            <View style={[styles.searchBox, searchFocused && styles.searchBoxFocused]}>
                 <Ionicons name="search-outline" size={20} color={colors.muted} />
                 <TextInput
-                    style={styles.searchInput}
+                    style={[styles.searchInput, search.length > 0 && styles.searchInputFilled]}
                     placeholder="Buscar por código o nombre..."
                     placeholderTextColor="#9ca3af"
                     value={search}
                     onChangeText={handleSearchChange}
+                    onFocus={handleSearchFocus}
+                    onBlur={handleSearchBlur}
                     autoCapitalize="none"
                     autoCorrect={false}
                     returnKeyType="search"
@@ -193,10 +198,12 @@ const styles = StyleSheet.create({
 
     searchBox: {
         flexDirection: "row", alignItems: "center", gap: 10,
-        backgroundColor: "#fff", borderWidth: 1.5, borderColor: colors.red,
+        backgroundColor: "#fff", borderWidth: 1.5, borderColor: colors.fieldBorder,
         borderRadius: 12, paddingHorizontal: 14,
     },
-    searchInput: { flex: 1, paddingVertical: 12, fontSize: 15, fontWeight: "700", color: "#000" },
+    searchBoxFocused: { borderColor: colors.red },
+    searchInput: { flex: 1, paddingVertical: 12, fontSize: 15, fontWeight: "400", color: "#000" },
+    searchInputFilled: { fontWeight: "700" },
 
     chips: { gap: 8, paddingRight: 8 },
     chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 8, backgroundColor: "#eef2f7" },
