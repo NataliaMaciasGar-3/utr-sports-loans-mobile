@@ -8,4 +8,6 @@ export const colors = {
     text: "#0f172a",
     muted: "#475569",
     border: "#e2e8f0",
+    fieldBorder: "#cbd5e1",
+    error: "#b91c1c",
 };
