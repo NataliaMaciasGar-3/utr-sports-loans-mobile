@@ -21,6 +21,7 @@ const formatDate = (value) =>
 export default function LoanRequestScreen({ route, navigation }) {
     const { item } = route.params;
     const max = item.disponibles;
+    const soldOut = max < 1;
 
     const [cantidad, setCantidad] = useState("1");
     const [place, setPlace] = useState("");
@@ -36,12 +37,20 @@ export default function LoanRequestScreen({ route, navigation }) {
 
     const clearFieldError = (name) => setFieldErrors((prev) => ({ ...prev, [name]: "" }));
 
+    // Solo dígitos (sin signo ni decimales) y nunca por encima del stock disponible
     const handleQuantityChange = (text) => {
-        setCantidad(text.replace(/\D/g, ""));
+        const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+        setCantidad(digits === "" ? "" : String(Math.min(Number(digits), max)));
         clearFieldError("cantidad");
     };
+
+    // Al salir del campo, vacío o 0 vuelven a 1
+    const handleQuantityBlur = () => {
+        if (!cantidad || Number(cantidad) < 1) setCantidad("1");
+    };
+
     const handleStep = (delta) => {
-        const next = Math.min(max, Math.max(1, (Number(cantidad) || 0) + delta));
+        const next = Math.min(max, Math.max(1, (Number(cantidad) || 1) + delta));
         setCantidad(String(next));
         clearFieldError("cantidad");
     };
@@ -134,7 +143,7 @@ export default function LoanRequestScreen({ route, navigation }) {
         );
     }
 
-    // ----- Formulario -----
+    // Formulario
     return (
         <ScreenLayout back>
             <KeyboardAwareScroll contentContainerStyle={styles.container}>
@@ -162,22 +171,36 @@ export default function LoanRequestScreen({ route, navigation }) {
                     </View>
                     <View style={styles.stepper}>
                         <Pressable
-                            style={({ pressed }) => [styles.stepBtn, pressed && styles.secondaryPressed]}
+                            style={({ pressed }) => [
+                                styles.stepBtn,
+                                pressed && styles.secondaryPressed,
+                                (Number(cantidad) <= 1 || soldOut) && styles.disabled,
+                            ]}
                             onPress={() => handleStep(-1)}
+                            disabled={Number(cantidad) <= 1 || soldOut}
                             accessibilityLabel="Restar"
                         >
                             <Ionicons name="remove" size={22} color={colors.text} />
                         </Pressable>
+
                         <FocusInput
                             style={styles.stepInput}
                             value={cantidad}
                             onChangeText={handleQuantityChange}
+                            onBlur={handleQuantityBlur}
                             keyboardType="number-pad"
+                            maxLength={String(max).length}
                             error={Boolean(fieldErrors.cantidad)}
                         />
+
                         <Pressable
-                            style={({ pressed }) => [styles.stepBtn, pressed && styles.secondaryPressed]}
+                            style={({ pressed }) => [
+                                styles.stepBtn,
+                                pressed && styles.secondaryPressed,
+                                (Number(cantidad) >= max || soldOut) && styles.disabled,
+                            ]}
                             onPress={() => handleStep(1)}
+                            disabled={Number(cantidad) >= max || soldOut}
                             accessibilityLabel="Sumar"
                         >
                             <Ionicons name="add" size={22} color={colors.text} />
