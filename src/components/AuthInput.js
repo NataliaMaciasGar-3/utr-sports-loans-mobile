@@ -4,26 +4,34 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../utils/theme";
 import { EnsureVisibleContext } from "./AuthScreenLayout";
 
-export default function AuthInput({ label, error, secure = false, style, onFocus, ...inputProps }) {
+export default function AuthInput({ label, error, secure = false, style, onFocus, onBlur, ...inputProps }) {
     const [hidden, setHidden] = useState(secure);
+    const [focused, setFocused] = useState(false);
     const ensureVisible = useContext(EnsureVisibleContext);
+    const hasValue = Boolean(inputProps.value);
 
     const handleToggleHidden = () => setHidden((h) => !h);
     const handleFocus = (e) => {
+        setFocused(true);
         ensureVisible();
         onFocus?.(e);
+    };
+    const handleBlur = (e) => {
+        setFocused(false);
+        onBlur?.(e);
     };
 
     return (
         <View style={styles.field}>
             <Text style={styles.label}>{label}</Text>
 
-            <View style={[styles.box, error && styles.boxError]}>
+            <View style={[styles.box, focused && styles.boxFocused, error && styles.boxError]}>
                 <TextInput
-                    style={[styles.input, style]}
+                    style={[styles.input, hasValue && styles.inputFilled, style]}
                     placeholderTextColor="#9ca3af"
                     secureTextEntry={hidden}
                     onFocus={handleFocus}
+                    onBlur={handleBlur}
                     {...inputProps}
                 />
                 {secure && (
@@ -45,12 +53,14 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         borderWidth: 1.5,
-        borderColor: colors.red,
+        borderColor: colors.fieldBorder,
         borderRadius: 10,
         backgroundColor: "#fff",
         paddingHorizontal: 14,
     },
-    boxError: { borderColor: "#b91c1c" },
-    input: { flex: 1, paddingVertical: 13, fontSize: 15, fontWeight: "700", color: "#000" },
-    error: { fontSize: 12, color: "#b91c1c" },
+    boxFocused: { borderColor: colors.red },
+    boxError: { borderColor: colors.error },
+    input: { flex: 1, paddingVertical: 13, fontSize: 15, fontWeight: "400", color: "#000" },
+    inputFilled: { fontWeight: "700" },
+    error: { fontSize: 12, color: colors.error },
 });

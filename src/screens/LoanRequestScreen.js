@@ -1,47 +1,38 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenLayout from "../components/ScreenLayout";
-import KeyboardAwareScroll, { useEnsureVisible } from "../components/KeyboardAwareScroll";
+import KeyboardAwareScroll from "../components/KeyboardAwareScroll";
+import FocusInput from "../components/FocusInput";
+import SelectField from "../components/SelectField";
 import { createLoan } from "../services/loansService";
 import { colors } from "../utils/theme";
 
-const SUGGESTIONS = ["Cancha 1 - Fútbol", "Cancha 2 - Torneo", "Gimnasio - Básquetbol", "Clase Educación Física"];
+const PLACES = ["Cancha 1 - Fútbol", "Cancha 2 - Torneo", "Gimnasio - Básquetbol", "Clase Educación Física"];
+const OTHER = "__otro__";
+const PLACE_OPTIONS = [
+    ...PLACES.map((p) => ({ label: p, value: p })),
+    { label: "Otro…", value: OTHER },
+];
 
 const formatDate = (value) =>
     value ? new Date(value).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" }) : "—";
-
-// Campo de texto que se mantiene visible sobre el teclado
-function Field({ label, hint, error, style, ...inputProps }) {
-    const ensureVisible = useEnsureVisible();
-    return (
-        <View style={styles.field}>
-            <View style={styles.labelRow}>
-                <Text style={styles.label}>{label}</Text>
-                {hint ? <Text style={styles.hint}>{hint}</Text> : null}
-            </View>
-            <TextInput
-                style={[styles.input, error && styles.inputError, style]}
-                placeholderTextColor="#9ca3af"
-                onFocus={ensureVisible}
-                {...inputProps}
-            />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-        </View>
-    );
-}
 
 export default function LoanRequestScreen({ route, navigation }) {
     const { item } = route.params;
     const max = item.disponibles;
 
     const [cantidad, setCantidad] = useState("1");
-    const [cancha, setCancha] = useState("");
+    const [place, setPlace] = useState("");
+    const [customPlace, setCustomPlace] = useState("");
     const [accepted, setAccepted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [fieldErrors, setFieldErrors] = useState({});
     const [created, setCreated] = useState(null); // respuesta de la API al crear
+
+    const isOther = place === OTHER;
+    const finalPlace = isOther ? customPlace.trim() : place;
 
     const clearFieldError = (name) => setFieldErrors((prev) => ({ ...prev, [name]: "" }));
 
@@ -54,12 +45,12 @@ export default function LoanRequestScreen({ route, navigation }) {
         setCantidad(String(next));
         clearFieldError("cantidad");
     };
-    const handleCanchaChange = (text) => {
-        setCancha(text);
+    const handlePlaceChange = (value) => {
+        setPlace(value);
         clearFieldError("canchaOActividad");
     };
-    const handleSelectSuggestion = (text) => {
-        setCancha(text);
+    const handleCustomPlaceChange = (text) => {
+        setCustomPlace(text);
         clearFieldError("canchaOActividad");
     };
     const handleToggleAccepted = () => {
@@ -72,7 +63,8 @@ export default function LoanRequestScreen({ route, navigation }) {
         const qty = Number(cantidad);
         if (!qty || qty < 1) errors.cantidad = "Indica al menos 1 unidad";
         else if (qty > max) errors.cantidad = `Máximo ${max} unidades disponibles`;
-        if (!cancha.trim()) errors.canchaOActividad = "Indica la cancha o actividad";
+        if (!place) errors.canchaOActividad = "Selecciona la cancha o actividad";
+        else if (isOther && !customPlace.trim()) errors.canchaOActividad = "Escribe la cancha o actividad";
         if (!accepted) errors.accepted = "Debes aceptar el compromiso";
         return errors;
     };
@@ -88,7 +80,7 @@ export default function LoanRequestScreen({ route, navigation }) {
             const loan = await createLoan({
                 itemId: item.id,
                 cantidad: Number(cantidad),
-                canchaOActividad: cancha.trim(),
+                canchaOActividad: finalPlace,
             });
             setCreated(loan);
         } catch (err) {
@@ -121,14 +113,20 @@ export default function LoanRequestScreen({ route, navigation }) {
                     <View style={styles.summary}>
                         <SummaryRow label="Folio de préstamo" value={`#${created.loanId}`} bold />
                         <SummaryRow label="Material" value={`${cantidad}x ${item.nombre}`} />
-                        <SummaryRow label="Cancha o actividad" value={cancha.trim()} />
+                        <SummaryRow label="Cancha o actividad" value={finalPlace} />
                         <SummaryRow label="Hora de salida" value={formatDate(created.horaSalida)} />
                     </View>
 
-                    <Pressable style={styles.primary} onPress={handleGoToLoans}>
+                    <Pressable
+                        style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}
+                        onPress={handleGoToLoans}
+                    >
                         <Text style={styles.primaryText}>Ver mis préstamos</Text>
                     </Pressable>
-                    <Pressable style={styles.secondary} onPress={handleCancel}>
+                    <Pressable
+                        style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]}
+                        onPress={handleCancel}
+                    >
                         <Text style={styles.secondaryText}>Seguir explorando</Text>
                     </Pressable>
                 </KeyboardAwareScroll>
@@ -158,40 +156,55 @@ export default function LoanRequestScreen({ route, navigation }) {
                 ) : null}
 
                 <View style={styles.field}>
-                    <Text style={styles.label}>Cantidad solicitada *</Text>
+                    <View style={styles.labelRow}>
+                        <Text style={styles.label}>Cantidad solicitada *</Text>
+                        <Text style={styles.hint}>Máximo {max}</Text>
+                    </View>
                     <View style={styles.stepper}>
-                        <Pressable style={styles.stepBtn} onPress={() => handleStep(-1)} accessibilityLabel="Restar">
+                        <Pressable
+                            style={({ pressed }) => [styles.stepBtn, pressed && styles.secondaryPressed]}
+                            onPress={() => handleStep(-1)}
+                            accessibilityLabel="Restar"
+                        >
                             <Ionicons name="remove" size={22} color={colors.text} />
                         </Pressable>
-                        <TextInput
-                            style={[styles.input, styles.stepInput, fieldErrors.cantidad && styles.inputError]}
+                        <FocusInput
+                            style={styles.stepInput}
                             value={cantidad}
                             onChangeText={handleQuantityChange}
                             keyboardType="number-pad"
-                            onFocus={useEnsureVisible()}
+                            error={Boolean(fieldErrors.cantidad)}
                         />
-                        <Pressable style={styles.stepBtn} onPress={() => handleStep(1)} accessibilityLabel="Sumar">
+                        <Pressable
+                            style={({ pressed }) => [styles.stepBtn, pressed && styles.secondaryPressed]}
+                            onPress={() => handleStep(1)}
+                            accessibilityLabel="Sumar"
+                        >
                             <Ionicons name="add" size={22} color={colors.text} />
                         </Pressable>
                     </View>
-                    <Text style={styles.hint}>Máximo {max}</Text>
                     {fieldErrors.cantidad ? <Text style={styles.error}>{fieldErrors.cantidad}</Text> : null}
                 </View>
 
-                <Field
-                    label="Cancha o actividad *"
-                    placeholder="Ej. Cancha 2 - Torneo"
-                    value={cancha}
-                    onChangeText={handleCanchaChange}
-                    error={fieldErrors.canchaOActividad}
-                />
-
-                <View style={styles.chips}>
-                    {SUGGESTIONS.map((s) => (
-                        <Pressable key={s} style={styles.chip} onPress={() => handleSelectSuggestion(s)}>
-                            <Text style={styles.chipText}>{s}</Text>
-                        </Pressable>
-                    ))}
+                <View style={styles.field}>
+                    <Text style={styles.label}>Cancha o actividad *</Text>
+                    <SelectField
+                        title="Cancha o actividad"
+                        value={place}
+                        options={PLACE_OPTIONS}
+                        onChange={handlePlaceChange}
+                        error={Boolean(fieldErrors.canchaOActividad) && !isOther}
+                    />
+                    {isOther && (
+                        <FocusInput
+                            placeholder="Ej. Torneo interfacultades"
+                            value={customPlace}
+                            onChangeText={handleCustomPlaceChange}
+                            error={Boolean(fieldErrors.canchaOActividad)}
+                            autoFocus
+                        />
+                    )}
+                    {fieldErrors.canchaOActividad ? <Text style={styles.error}>{fieldErrors.canchaOActividad}</Text> : null}
                 </View>
 
                 <Pressable style={styles.commitment} onPress={handleToggleAccepted}>
@@ -210,13 +223,17 @@ export default function LoanRequestScreen({ route, navigation }) {
                 {fieldErrors.accepted ? <Text style={styles.error}>{fieldErrors.accepted}</Text> : null}
 
                 <Pressable
-                    style={[styles.primary, loading && styles.disabled]}
+                    style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed, loading && styles.disabled]}
                     onPress={handleSubmit}
                     disabled={loading}
                 >
                     {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Confirmar préstamo</Text>}
                 </Pressable>
-                <Pressable style={[styles.secondary, loading && styles.disabled]} onPress={handleCancel} disabled={loading}>
+                <Pressable
+                    style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed, loading && styles.disabled]}
+                    onPress={handleCancel}
+                    disabled={loading}
+                >
                     <Text style={styles.secondaryText}>Cancelar</Text>
                 </Pressable>
             </KeyboardAwareScroll>
@@ -247,18 +264,13 @@ const styles = StyleSheet.create({
     itemStock: { fontSize: 14, color: "#047857" },
 
     alert: { padding: 12, borderRadius: 10, backgroundColor: colors.redSoft, borderWidth: 1, borderColor: "#f5b5c0" },
-    alertText: { color: "#b91c1c", fontSize: 13 },
+    alertText: { color: colors.error, fontSize: 13 },
 
-    field: { gap: 6 },
+    field: { gap: 8 },
     labelRow: { flexDirection: "row", justifyContent: "space-between" },
     label: { fontSize: 14, fontWeight: "600", color: "#000" },
     hint: { fontSize: 12, color: colors.muted },
-    input: {
-        backgroundColor: "#fff", borderWidth: 1.5, borderColor: colors.red, borderRadius: 10,
-        paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontWeight: "700", color: "#000",
-    },
-    inputError: { borderColor: "#b91c1c" },
-    error: { fontSize: 12, color: "#b91c1c" },
+    error: { fontSize: 12, color: colors.error },
 
     stepper: { flexDirection: "row", gap: 8, alignItems: "stretch" },
     stepBtn: {
@@ -267,24 +279,23 @@ const styles = StyleSheet.create({
     },
     stepInput: { flex: 1, textAlign: "center" },
 
-    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: "#eef2f7" },
-    chipText: { fontSize: 12, fontWeight: "600", color: colors.text },
-
     commitment: { backgroundColor: "#eef2f7", borderRadius: 12, padding: 14, gap: 10 },
     commitTitle: { fontSize: 14, fontWeight: "700", color: colors.text },
     commitRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
     commitText: { flex: 1, fontSize: 13, color: colors.muted, lineHeight: 19 },
 
+    // Los dos botones comparten alto, forma y borde para verse del mismo tamaño
     primary: {
         minHeight: 52, borderRadius: 10, backgroundColor: colors.red,
-        alignItems: "center", justifyContent: "center",
+        borderWidth: 1, borderColor: colors.red, alignItems: "center", justifyContent: "center",
     },
+    primaryPressed: { backgroundColor: colors.redDark, borderColor: colors.redDark },
     primaryText: { color: "#fff", fontSize: 16, fontWeight: "700" },
     secondary: {
         minHeight: 52, borderRadius: 10, backgroundColor: "#fff",
         borderWidth: 1, borderColor: "#cbd5e1", alignItems: "center", justifyContent: "center",
     },
+    secondaryPressed: { backgroundColor: "#f1f5f9" },
     secondaryText: { color: colors.text, fontSize: 16, fontWeight: "700" },
     disabled: { opacity: 0.6 },
 
