@@ -126,18 +126,20 @@ export default function LoanRequestScreen({ route, navigation }) {
                         <SummaryRow label="Hora de salida" value={formatDate(created.horaSalida)} />
                     </View>
 
-                    <Pressable
-                        style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}
-                        onPress={handleGoToLoans}
-                    >
-                        <Text style={styles.primaryText}>Ver mis préstamos</Text>
-                    </Pressable>
-                    <Pressable
-                        style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]}
-                        onPress={handleCancel}
-                    >
-                        <Text style={styles.secondaryText}>Seguir explorando</Text>
-                    </Pressable>
+                    <View style={styles.successActions}>
+                        <Pressable
+                            style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}
+                            onPress={handleGoToLoans}
+                        >
+                            <Text style={styles.primaryText}>Ver mis préstamos</Text>
+                        </Pressable>
+                        <Pressable
+                            style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]}
+                            onPress={handleCancel}
+                        >
+                            <Text style={styles.secondaryText}>Seguir explorando</Text>
+                        </Pressable>
+                    </View>
                 </KeyboardAwareScroll>
             </ScreenLayout>
         );
@@ -309,32 +311,47 @@ const styles = StyleSheet.create({
 
     // Los dos botones comparten alto, forma y borde para verse del mismo tamaño
     primary: {
-        minHeight: 52, borderRadius: 10, backgroundColor: colors.red,
-        borderWidth: 1, borderColor: colors.red, alignItems: "center", justifyContent: "center",
+        alignSelf: "stretch",
+        minHeight: 52,
+        paddingHorizontal: 20,
+        borderRadius: 10,
+        backgroundColor: colors.red,
+        borderWidth: 1,
+        borderColor: colors.red,
+        alignItems: "center",
+        justifyContent: "center",
     },
     primaryPressed: { backgroundColor: colors.redDark, borderColor: colors.redDark },
-    primaryText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+    primaryText: { color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "center" },
     secondary: {
-        minHeight: 52, borderRadius: 10, backgroundColor: "#fff",
-        borderWidth: 1, borderColor: "#cbd5e1", alignItems: "center", justifyContent: "center",
+        alignSelf: "stretch",
+        minHeight: 52,
+        paddingHorizontal: 20,
+        borderRadius: 10,
+        backgroundColor: "#fff",
+        borderWidth: 1,
+        borderColor: "#cbd5e1",
+        alignItems: "center",
+        justifyContent: "center",
     },
     secondaryPressed: { backgroundColor: "#f1f5f9" },
-    secondaryText: { color: colors.text, fontSize: 16, fontWeight: "700" },
+    secondaryText: { color: colors.text, fontSize: 16, fontWeight: "700", textAlign: "center" },
     disabled: { opacity: 0.6 },
 
     // Confirmación
-    success: { padding: 24, gap: 14, alignItems: "center" },
+    success: { padding: 24, gap: 16, alignItems: "center" },
+    successText: { fontSize: 14, color: colors.muted, textAlign: "center", lineHeight: 21, paddingHorizontal: 8 },
+    successActions: { alignSelf: "stretch", gap: 12, marginTop: 8 },
     successIcon: {
         width: 64, height: 64, borderRadius: 32, backgroundColor: "#d1fae5",
         alignItems: "center", justifyContent: "center", marginTop: 12,
     },
     successTitle: { fontSize: 26, fontWeight: "800", color: colors.text },
-    successText: { fontSize: 14, color: colors.muted, textAlign: "center" },
     summary: {
         alignSelf: "stretch", backgroundColor: "#fff", borderRadius: 14,
-        borderWidth: 1, borderColor: colors.border, padding: 16, gap: 12,
+        borderWidth: 1, borderColor: colors.border, padding: 18, gap: 14,
     },
-    summaryRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-    summaryLabel: { fontSize: 13, color: colors.muted },
-    summaryValue: { fontSize: 13, fontWeight: "700", color: colors.text, flexShrink: 1, textAlign: "right" },
+    summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 16 },
+    summaryLabel: { fontSize: 14, color: colors.muted, flexShrink: 0 },
+    summaryValue: { fontSize: 14, fontWeight: "700", color: colors.text, lineHeight: 20, flex: 1, textAlign: "right" },
 });

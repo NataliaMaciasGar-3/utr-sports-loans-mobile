@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import AuthScreenLayout from "../components/AuthScreenLayout";
 import AuthInput from "../components/AuthInput";
 import { colors } from "../utils/theme";
+import { removeSpaces } from "../utils/text";
 
 export default function LoginScreen({ navigation }) {
     const { login } = useAuth();
@@ -14,7 +15,7 @@ export default function LoginScreen({ navigation }) {
     const [fieldErrors, setFieldErrors] = useState({});
 
     const handleChange = (name, value) => {
-        setForm((prev) => ({ ...prev, [name]: value }));
+        setForm((prev) => ({ ...prev, [name]: name === "email" ? removeSpaces(value) : value }));
         setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     };
 
@@ -23,7 +24,7 @@ export default function LoginScreen({ navigation }) {
         setFieldErrors({});
         setLoading(true);
         try {
-            await login(form.email.trim(), form.password);
+            await login(removeSpaces(form.email), removeSpaces(form.password));
         } catch (err) {
             if (err.errors?.length) {
                 setFieldErrors(Object.fromEntries(err.errors.map((x) => [x.campo, x.mensaje])));

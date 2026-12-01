@@ -5,6 +5,7 @@ import { register } from "../services/authService";
 import AuthScreenLayout from "../components/AuthScreenLayout";
 import AuthInput from "../components/AuthInput";
 import { colors } from "../utils/theme";
+import { cleanName, removeSpaces } from "../utils/text";
 
 const INITIAL = { nombre: "", matricula: "", email: "", password: "" };
 
@@ -17,7 +18,10 @@ export default function RegisterScreen({ navigation }) {
     const [fieldErrors, setFieldErrors] = useState({});
 
     const handleChange = (name, value) => {
-        setForm((prev) => ({ ...prev, [name]: value }));
+        let next = value;
+        if (name === "email" || name === "matricula") next = removeSpaces(value);
+        if (name === "nombre") next = value.replace(/^\s+/, "").replace(/\s{2,}/g, " ");
+        setForm((prev) => ({ ...prev, [name]: next }));
         setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     };
 
@@ -27,12 +31,12 @@ export default function RegisterScreen({ navigation }) {
         setLoading(true);
         try {
             await register({
-                nombre: form.nombre.trim(),
-                matricula: form.matricula.trim(),
-                email: form.email.trim(),
+                nombre: cleanName(form.nombre),
+                matricula: removeSpaces(form.matricula),
+                email: removeSpaces(form.email),
                 password: form.password,
             });
-            await login(form.email.trim(), form.password);
+            await login(form.email.trim(), form.password.trim());
         } catch (err) {
             if (err.errors?.length) {
                 setFieldErrors(Object.fromEntries(err.errors.map((x) => [x.campo, x.mensaje])));
