@@ -41,10 +41,13 @@ function MainTabs() {
                 ),
             })}
         >
-            <Tab.Screen name="Inventory" component={InventoryScreen} options={{ title: "Inventario" }} />
-            <Tab.Screen name="Loans" component={LoansScreen} options={{ title: "Mis préstamos" }} />
-            {isAdmin && (
+            {isAdmin ? (
                 <Tab.Screen name="Admin" component={AdminScreen} options={{ title: "Admin" }} />
+            ) : (
+                <>
+                    <Tab.Screen name="Inventory" component={InventoryScreen} options={{ title: "Inventario" }} />
+                    <Tab.Screen name="Loans" component={LoansScreen} options={{ title: "Mis préstamos" }} />
+                </>
             )}
         </Tab.Navigator>
     );
