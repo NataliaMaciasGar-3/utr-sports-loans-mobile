@@ -1,15 +1,9 @@
 {
   "expo": {
-    "name": "utr-sports-loans-mobile",
+    "name": "UTR Sports Loans",
     "slug": "utr-sports-loans-mobile",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
+      "package": "mx.edu.utr.sportsloans",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -17,11 +11,23 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c36f9e7a-31f4-45c8-824c-83956c6a78f2"
+      }
+    }
   }
 }
