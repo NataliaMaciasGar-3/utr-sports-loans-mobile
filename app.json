@@ -5,19 +5,18 @@
     "android": {
       "package": "mx.edu.utr.sportsloans",
       "adaptiveIcon": {
-        "backgroundColor": "#e3d1d1",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "backgroundColor": "#E6F4FE"
       }
     },
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo-sports.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/icon.png"
     },
     "plugins": [
       "expo-secure-store"
